@@ -206,18 +206,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <h2 data-es="Pide tu auditoría gratis">Get your free audit</h2>
 <p class="lead" style="margin-top:16px" data-es="Dime el nombre de tu bar y la zona. En menos de 48 horas te envío una página con cómo está tu ficha de Google frente a los bares de alrededor y qué mejorar primero.">Tell me your bar's name and area. Within 48 hours I'll send you one page showing how your Google listing compares with the bars around you, and what to fix first.</p>
 <div class="contact">
-<span>✉ <a href="mailto:samuel@taylorthorn.com">samuel@taylorthorn.com</a></span>
 <span>☎ <a href="https://wa.me/34654456230">+34 654 456 230</a> <span style="font-weight:500" data-es="(WhatsApp)">(WhatsApp)</span></span>
 </div>
 </div>
 <form id="f" novalidate>
 <div class="two">
 <label><span data-es="Nombre">Name</span><input id="n" name="name" autocomplete="name" required></label>
-<label><span data-es="Correo electrónico">Email</span><input id="e" name="email" type="email" autocomplete="email" required></label>
+<label><span data-es="Correo (opcional)">Email (optional)</span><input id="e" name="email" type="email" autocomplete="email"></label>
 </div>
 <label><span data-es="Nombre del bar y zona">Bar name and area</span><input id="b" name="bar" required></label>
 <label><span data-es="Mensaje (opcional)">Message (optional)</span><textarea id="m" name="message"></textarea></label>
-<button class="btn" type="submit" data-es="Enviar solicitud">Send request</button>
+<button class="btn" type="submit" data-es="Enviar por WhatsApp">Send by WhatsApp</button>
 <p class="note" id="err" role="alert"></p>
 <div class="ok" id="ok" role="status"></div>
 </form>
@@ -225,7 +224,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </section>
 
 <footer>
-<div class="wrap"><span>© 2026 Taylor Thorn</span><span>samuel@taylorthorn.com</span></div>
+<div class="wrap"><span>© 2026 Taylor Thorn</span><span>WhatsApp <a href="https://wa.me/34654456230">+34 654 456 230</a></span></div>
 </footer>
 
 <script>
@@ -234,8 +233,8 @@ const els=[...document.querySelectorAll('[data-es]')];
 els.forEach(el=>{el.dataset.en=el.innerHTML});
 let lang='en';
 const T={
- en:{need:'Please fill in your name, a valid email and your bar.',ok:'Thanks! Your email app should open with the request ready to send. If it doesn\'t, write to samuel@taylorthorn.com or WhatsApp +34 654 456 230.',subj:'Free audit request'},
- es:{need:'Rellena tu nombre, un correo válido y tu bar.',ok:'¡Gracias! Se abrirá tu correo con la solicitud lista para enviar. Si no se abre, escribe a samuel@taylorthorn.com o por WhatsApp al +34 654 456 230.',subj:'Solicitud de auditoría gratis'}
+ en:{need:'Please fill in your name and your bar. If you add an email, check it is correct.',ok:'WhatsApp should open with your request written. Press send there to finish. If it doesn\'t open, message me on +34 654 456 230.',hi:'Hi Samuel, I\'d like a free audit.',f:['Name','Bar','Email','Message']},
+ es:{need:'Rellena tu nombre y tu bar. Si pones un correo, comprueba que esté bien.',ok:'Se abrirá WhatsApp con tu solicitud escrita. Pulsa enviar allí para terminar. Si no se abre, escríbeme al +34 654 456 230.',hi:'Hola, Samuel. Quiero una auditoría gratis.',f:['Nombre','Bar','Correo','Mensaje']}
 };
 const setLang=l=>{lang=l;document.documentElement.lang=l;
  els.forEach(el=>{el.innerHTML=l==='es'?el.dataset.es:el.dataset.en});
@@ -250,11 +249,14 @@ const f=document.getElementById('f');
 f.addEventListener('submit',ev=>{ev.preventDefault();
  const n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim(),b=document.getElementById('b').value.trim(),m=document.getElementById('m').value.trim();
  const err=document.getElementById('err'),ok=document.getElementById('ok');
- if(!n||!b||!/^\S+@\S+\.\S+$/.test(e)){err.textContent=T[lang].need;ok.style.display='none';return}
+ if(!n||!b||(e&&!/^\S+@\S+\.\S+$/.test(e))){err.textContent=T[lang].need;ok.style.display='none';return}
  err.textContent='';
- const body=`Name: ${n}\nEmail: ${e}\nBar: ${b}\n\n${m}`;
- ok.textContent=T[lang].ok;ok.style.display='block';
- location.href=`mailto:samuel@taylorthorn.com?subject=${encodeURIComponent(T[lang].subj+' – '+b)}&body=${encodeURIComponent(body)}`;
+ const t=T[lang];
+ const text=t.hi+'\n\n'+[n,b,e,m].map((v,k)=>v&&`${t.f[k]}: ${v}`).filter(Boolean).join('\n');
+ const url='https://wa.me/34654456230?text='+encodeURIComponent(text);
+ ok.textContent=t.ok;ok.style.display='block';
+ const w=window.open(url,'_blank');
+ if(w)w.opener=null;else location.href=url;
 });
 }
 </script>
